@@ -19,19 +19,19 @@ int evt_insget
  return (rc == 0) ? _rc : rc;    
 }
 
-int evt_idxsqsrtupd(sintofn_t func /*optional*/) {
+int evt_idxsqsrtupd(sintofn_t fnc /*optional*/) {
  void *idx = evt_idxget();
  int rc = 0, _rc = 0;
- rc = _idxsqsrtupd(idx, func, setp);
+ rc = _idxsqsrtupd(idx, fnc, setp);
  if((_rc = evt_idxset(&idx, setp)) != 0) _rc = erbk;
  return (rc == 0) ? _rc : rc;  
 }
 
 int evt_idxssort
-(struct itr_t *_srt /*internal, optional*/, sintofn_t func) {
+(struct itr_t *_srt /*internal, optional*/, sintofn_t fnc) {
  void *idx = evt_idxget();
  int rc = 0, tmp = 0;
- rc = _idxssort(idx, _srt, func);
+ rc = _idxssort(idx, _srt, fnc);
  if((tmp = evt_idxset(&idx, setp)) != 0) tmp = erbk;
  return (rc == 0) ? tmp : rc;
 }
