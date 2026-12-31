@@ -702,7 +702,7 @@ int _ividxv
 
 /* 
  [i] idx context
- [i] runs on `default` priorities
+ [i] `default` priority
 */
 static inline int _gsetividx(void) 
 { return evt_idxsqsrtupd(_ividxv); }
@@ -719,7 +719,7 @@ int _ivlocalv(const void *ins, ...) {
 
 /* 
  [i] local context
- [i] runs on `overwriting` priorities
+ [i] `overwriting` priority
 */
 static inline int _gsetivlocal(struct evt_t *ins) {
  return _idxssort((void *)ins, 0, _ivlocalv);
@@ -945,7 +945,7 @@ int _idxsqsrtupd
    struct evt_t *prs = tmp;
    if((rc = ref_rdinto(tmp->eref, rgt, &tmp, usetp)) != 0) return rc;
    if(tmp == 0) tmp = prs;
-   struct evt_t *val = 0; /* [i] defensive*/
+   struct evt_t *val = 0; /* [i] validate*/
    while(tmp != 0 && tmp->rds) 
     { if((rc = ref_rdinto(tmp->eref, bck, &tmp, usetp)) != 0) return rc; }
    if(tmp == 0) {
@@ -1104,8 +1104,8 @@ u32_t evt_sig32
 
 dh_api_a 
 int evt_release(void *ins) {
- struct evt_t *evt = 0;
  int rc = 0;
+ struct evt_t *evt = 0;
  if((rc = evt_vcast(ins, &evt)) != 0) return rc;
  rc = ref_release(evt->eref); /* [i] fall through*/
  _itr_drelease(evt->dsc);
@@ -1123,10 +1123,10 @@ void *evt_instant
   return 0;
  }
  (tmp->i = sig, tmp->iv = 0, tmp->opt = uset, tmp->rds = 0);
- if((*rc = _itr_instant(&tmp->dsc)) != 0) return 0;
+ if((*rc = _itr_instant(&tmp->dsc)) != 0) goto Break;
  for(size_t i = 0; i < dscN; i++) {
   struct itr_t *_tmp = 0;
-  if((*rc = _itr_instantp(&_tmp, &tmp->dsc)) != 0) return 0;
+  if((*rc = _itr_instantp(&_tmp, &tmp->dsc)) != 0) goto Break;
  }
  void *ref = 0;
  if((*rc = ref_instant(&ref)) != 0) goto Break;
@@ -1136,5 +1136,5 @@ void *evt_instant
  Break:
  *rc = evt_release(tmp);
  if(*rc != 0) *rc = erbk;
- return 0;
+ return rc;
 }
