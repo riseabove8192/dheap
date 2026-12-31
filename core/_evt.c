@@ -1136,5 +1136,5 @@ void *evt_instant
  Break:
  *rc = evt_release(tmp);
  if(*rc != 0) *rc = erbk;
- return rc;
+ return 0;
 }
