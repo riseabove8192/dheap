@@ -1,7 +1,7 @@
 #! /bin/bash
 
 out="bin"
-srcs="*.c evt/*.c core/*.c ref/*.c utl/*.c tst-pub/*.c"
+srcs="main.c evt/evt.c core/_evt.c ref/ref.c utl/*.c tst-pub/tst.c"
 
 if [ -f "${out}" ]; then rm ${out} 
 fi

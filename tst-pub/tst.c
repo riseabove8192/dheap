@@ -37,7 +37,9 @@ void tst_idxauto
     ran = (u32_t)arc4random_uniform(_n); 
     if(ran == 0) continue;
     void *ins = 0;
-    if((rc = evt_insget(ran, &ins) == enul)) continue;
+    rc = evt_insget(ran, &ins);
+    if(rc == enul) continue;
+    else if (rc != 0) abort();
     if(rc != 0) rassert(rc, rc == 0);      
     bool st = 0;
     rc = evt_insuset(ran, &st);

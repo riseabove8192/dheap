@@ -49,9 +49,9 @@ int evt_wrto
  if((rc = _dscgetv(i, typ, &dsc)) != 0) return rc;
  size_t n = strlen((const char *)buf);
  if(n == 0) return epre;
- u8_t *_buf = 0; 
  bool st = n % eBlkL == 0 ? false : true;
  n = n % eBlkL == 0 ? n : ((n / eBlkL) + 1) * eBlkL;
+ u8_t *_buf = 0; 
  if(st) {
   if((_buf = (u8_t *)malloc(n)) == 0) return ealc;
   memset(_buf, 0, n);
@@ -60,12 +60,15 @@ int evt_wrto
  } else (_buf = (u8_t *)buf, buf = 0);
  void *tmp = 0;  
  for(; dsc->_n < n; dsc->_n+=eBlkL) {
-  if((tmp = realloc(dsc->_buf, dsc->_n + eBlkL)) == 0) return ealc;
+  if((tmp = realloc(dsc->_buf, dsc->_n + eBlkL)) == 0) goto Break;
   dsc->_buf = tmp;
   memcpy(&dsc->_buf[dsc->_n], &_buf[dsc->_n], eBlkL);
  }
  if(st) free(_buf);
  return rc;
+ Break:
+ if(_buf != 0) free(_buf);
+ return ealc;
 }
 
 dh_api_d
@@ -312,13 +315,6 @@ static inline void _rswplocal
  ((*insa)->eref = (*insb)->eref, (*insb)->eref = tmp); 
 }
 
-dh_api_d
-static inline void _rswpiv
-(struct evt_t **insa, struct evt_t **insb) {
- u64_t iv = (*insa)->iv;
- ((*insa)->iv = (*insb)->iv, (*insb)->iv = iv);
-}
-
 static _Atomic(u32_t)sxi = 0;
 
 static _Atomic(void *)sxins = 0;
@@ -369,9 +365,6 @@ int evt_rswp
  if(st) return enop;
  _rswplocal(insa, insb);
  return _rswpglobal(insa, insb);
- if(!_dlfval(*insb, &rc) && rc == 0) abort();
- _rswpiv(insa, insb);
- return rc; 
 }
 
 dh_api_e
